@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Microsoft To-Do Style - Умный список дел</title>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f2f5 0%, #e9edf2 100%);
+            font-family: 'Inter', sans-serif;
+            color: #1f1f2e;
+            padding: 32px 24px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* основной контейнер с элегантной карточкой */
+        .todo-app {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* хедер в стиле microsoft fluent */
+        .app-header {
+            background: white;
+            padding: 28px 32px 20px 32px;
+            border-bottom: 1px solid #edf0f3;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .brand i {
+            font-size: 32px;
+            color: #2c7be5;
+            background: #eef4ff;
+            padding: 10px;
+            border-radius: 20px;
+        }
+
+        .brand h1 {
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #1f2b3b, #2c7be5);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .tasks-counter {
+            font-size: 14px;
+            font-weight: 500;
+            background: #f5f7fb;
+            padding: 6px 14px;
+            border-radius: 40px;
+            color: #4a5568;
+        }
+
+        .tasks-counter span {
+            font-weight: 700;
+            color: #2c7be5;
+            font-size: 18px;
+            margin-right: 4px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            background: #f8fafd;
+            padding: 4px;
+            border-radius: 48px;
+        }
+
+        .filter-btn {
+            border: none;
+            background: transparent;
+            padding: 6px 16px;
+            border-radius: 32px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            color: #5b6e8c;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .filter-btn.active {
+            background: white;
+            color: #2c7be5;
+            box-shadow: 0 2px 8px rgba(44, 123, 229, 0.12);
+            font-weight: 600;
+        }
+
+        /* форма добавления */
+        .add-task {
+            padding: 20px 32px 12px 32px;
+            background: white;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            background: #f8fafd;
+            border-radius: 60px;
+            padding: 4px 4px 4px 20px;
+            border: 1px solid #e6edf4;
+            transition: all 0.2s;
+        }
+
+        .input-group:focus-within {
+            border-color: #2c7be5;
+            box-shadow: 0 0 0 3px rgba(44, 123, 229, 0.2);
+            background: white;
+        }
+
+        .input-group input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 14px 0;
+            font-size: 15px;
+            font-weight: 500;
+            outline: none;
+            color: #1e2a3e;
+        }
+
+        .input-group input::placeholder {
+            color: #9aaebf;
+            font-weight: 400;
+        }
+
+        .add-btn {
+            background: #2c7be5;
+            border: none;
+            border-radius: 50px;
+            width: 46px;
+            height: 46px;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-btn:hover {
+            background: #1b66c9;
+            transform: scale(0.96);
+        }
+
+        /* список задач */
+        .task-list-container {
+            padding: 8px 24px 32px 24px;
+            background: white;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffff;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border-radius: 20px;
+            transition: all 0.2s;
+            border: 1px solid #edf2f7;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .task-item:hover {
+            border-color: #dce5ef;
+            background-color: #fefefe;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.03);
+        }
+
+        .task-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .task-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 30px;
+            border: 2px solid #cbdbe0;
+            background: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            font-size: 12px;
+        }
+
+        .task-check.completed {
+            background: #2c7be5;
+            border-color: #2c7be5;
+            color: white;
+        }
+
+        .task-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: #1f2a44;
+            word-break: break-word;
+            transition: all 0.2s;
+        }
+
+        .task-text.completed-text {
+            text-decoration: line-through;
+            color: #9aaebf;
+            font-weight: 400;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 12px;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+        }
+
+        .task-item:hover .task-actions {
+            opacity: 1;
+        }
+
+        .edit-task, .delete-task {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #8e9eae;
+            transition: 0.1s;
+            padding: 6px;
+            border-radius: 50%;
+        }
+
+        .edit-task:hover {
+            color: #2c7be5;
+            background: #eef4ff;
+        }
+
+        .delete-task:hover {
+            color: #e55c5c;
+            background: #ffeeee;
+        }
+
+        /* пустое состояние */
+        .empty-state {
+            text-align: center;
+            padding: 52px 20px;
+            color: #9aaebf;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 18px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* модальное окно для редактирования */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-card {
+            background: white;
+            width: 90%;
+            max-width: 420px;
+            border-radius: 32px;
+            padding: 28px 24px 24px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.2);
+            text-align: left;
+        }
+
+        .modal-card h3 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .modal-card input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 28px;
+            margin-bottom: 24px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .modal-card input:focus {
+            border-color: #2c7be5;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .modal-buttons button {
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .cancel-modal {
+            background: #f0f2f5;
+            color: #4a5b6e;
+        }
+
+        .save-modal {
+            background: #2c7be5;
+            color: white;
+        }
+
+        footer {
+            font-size: 12px;
+            text-align: center;
+            padding: 16px 24px 24px;
+            background: white;
+            border-top: 1px solid #f0f4f9;
+            color: #8a99aa;
+        }
+
+        @media (max-width: 550px) {
+            body {
+                padding: 16px;
+            }
+            .app-header, .add-task {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+            .task-list-container {
+                padding: 8px 16px 28px;
+            }
+            .filter-btn {
+                padding: 5px 12px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="todo-app">
+    <div class="app-header">
+        <div class="brand">
+            <i class="fab fa-microsoft"></i>
+            <h1>Microsoft To Do</h1>
+        </div>
+        <div class="stats">
+            <div class="tasks-counter">
+                <i class="far fa-check-circle" style="margin-right: 6px;"></i>
+                <span id="totalCount">0</span> задач · <span id="activeCount">0</span> активных
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">Все</button>
+                <button class="filter-btn" data-filter="active">Активные</button>
+                <button class="filter-btn" data-filter="completed">Выполненные</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="add-task">
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Создать задачу... (например, 'Купить продукты')" autocomplete="off">
+            <button class="add-btn" id="addTaskBtn"><i class="fas fa-plus"></i></button>
+        </div>
+    </div>
+
+    <div class="task-list-container" id="taskListContainer">
+        <div id="taskList">
+            <!-- Динамические задачи будут здесь -->
+            <div class="empty-state">
+                <i class="far fa-smile-wink"></i>
+                <p>Добавьте первую задачу — день будет продуктивным ✨</p>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-sync-alt" style="opacity: 0.6; font-size: 10px;"></i>  синхронизация в стиле Fluent
+    </footer>
+</div>
+
+<!-- Модальное окно редактирования -->
+<div id="editModal" class="modal-overlay">
+    <div class="modal-card">
+        <h3><i class="fas fa-pen" style="margin-right: 8px;"></i>Редактировать задачу</h3>
+        <input type="text" id="editInput" placeholder="Новое название задачи">
+        <div class="modal-buttons">
+            <button class="cancel-modal" id="cancelEditBtn">Отмена</button>
+            <button class="save-modal" id="saveEditBtn">Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- МОДЕЛЬ ДАННЫХ ----------
+    let tasks = [];
+
+    // Фильтр: 'all', 'active', 'completed'
+    let currentFilter = 'all';
+
+    // ID для редактирования
+    let editingTaskId = null;
+
+    // DOM элементы
+    const taskListEl = document.getElementById('taskList');
+    const taskInput = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addTaskBtn');
+    const totalCountSpan = document.getElementById('totalCount');
+    const activeCountSpan = document.getElementById('activeCount');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const editModal = document.getElementById('editModal');
+    const editInput = document.getElementById('editInput');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const saveEditBtn = document.getElementById('saveEditBtn');
+
+    // Загрузка данных из localStorage
+    function loadTasksFromStorage() {
+        const stored = localStorage.getItem('microsoft_todo_list');
+        if (stored) {
+            try {
+                tasks = JSON.parse(stored);
+            } catch(e) { tasks = []; }
+        }
+        if (!tasks || tasks.length === 0) {
+            // Небольшие демо-задачи для красоты интерфейса
+            tasks = [
+                { id: Date.now() + 1, text: 'Изучить новый дизайн Microsoft Fluent', completed: false },
+                { id: Date.now() + 2, text: 'Добавить красивую анимацию', completed: true },
+                { id: Date.now() + 3, text: 'Организовать задачи по категориям', completed: false },
+            ];
+        }
+        renderTasks();
+    }
+
+    function saveTasksToStorage() {
+        localStorage.setItem('microsoft_todo_list', JSON.stringify(tasks));
+    }
+
+    // Функции работы с задачами
+    function addTask(text) {
+        if (!text.trim()) return;
+        const newTask = {
+            id: Date.now(),
+            text: text.trim(),
+            completed: false,
+        };
+        tasks.unshift(newTask); // новые сверху
+        saveTasksToStorage();
+        renderTasks();
+    }
+
+    function deleteTask(id) {
+        tasks = tasks.filter(task => task.id !== id);
+        saveTasksToStorage();
+        renderTasks();
+    }
+
+    function toggleComplete(id) {
+        const task = tasks.find(t => t.id === id);
+        if (task) {
+            task.completed = !task.completed;
+            saveTasksToStorage();
+            renderTasks();
+        }
+    }
+
+    function editTask(id, newText) {
+        if (!newText.trim()) return;
+        const task = tasks.find(t => t.id === id);
+        if (task) {
+            task.text = newText.trim();
+            saveTasksToStorage();
+            renderTasks();
+        }
+    }
+
+    // Фильтрация
+    function getFilteredTasks() {
+        if (currentFilter === 'active') {
+            return tasks.filter(t => !t.completed);
+        } else if (currentFilter === 'completed') {
+            return tasks.filter(t => t.completed);
+        }
+        return [...tasks];
+    }
+
+    // Статистика
+    function updateStats() {
+        const total = tasks.length;
+        const active = tasks.filter(t => !t.completed).length;
+        totalCountSpan.innerText = total;
+        activeCountSpan.innerText = active;
+    }
+
+    // Отрисовка списка с красивым дизайном
+    function renderTasks() {
+        const filtered = getFilteredTasks();
+        updateStats();
+
+        if (filtered.length === 0) {
+            let emptyMessage = '';
+            if (currentFilter === 'active') emptyMessage = 'Нет активных задач 🎉';
+            else if (currentFilter === 'completed') emptyMessage = 'Выполненные задачи появятся здесь ✅';
+            else emptyMessage = 'Добавьте первую задачу — день будет продуктивным ✨';
+            taskListEl.innerHTML = `
+                <div class="empty-state">
+                    <i class="far ${currentFilter === 'completed' ? 'fa-clipboard-list' : 'fa-smile-wink'}"></i>
+                    <p>${emptyMessage}</p>
+                </div>
+            `;
+            return;
+        }
+
+        taskListEl.innerHTML = '';
+        filtered.forEach(task => {
+            const taskDiv = document.createElement('div');
+            taskDiv.className = 'task-item';
+            taskDiv.setAttribute('data-id', task.id);
+
+            // Левая часть: чекбокс и текст
+            const leftDiv = document.createElement('div');
+            leftDiv.className = 'task-left';
+
+            const checkSpan = document.createElement('div');
+            checkSpan.className = `task-check ${task.completed ? 'completed' : ''}`;
+            checkSpan.innerHTML = task.completed ? '<i class="fas fa-check"></i>' : '';
+            checkSpan.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleComplete(task.id);
+            });
+
+            const textSpan = document.createElement('span');
+            textSpan.className = `task-text ${task.completed ? 'completed-text' : ''}`;
+            textSpan.innerText = task.text;
+
+            leftDiv.appendChild(checkSpan);
+            leftDiv.appendChild(textSpan);
+
+            // Кнопки действий
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'task-actions';
+
+            const editBtn = document.createElement('button');
+            editBtn.className = 'edit-task';
+            editBtn.innerHTML = '<i class="fas fa-edit"></i>';
+            editBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openEditModal(task.id, task.text);
+            });
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-task';
+            deleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deleteTask(task.id);
+            });
+
+            actionsDiv.appendChild(editBtn);
+            actionsDiv.appendChild(deleteBtn);
+            taskDiv.appendChild(leftDiv);
+            taskDiv.appendChild(actionsDiv);
+
+            taskListEl.appendChild(taskDiv);
+        });
+    }
+
+    // Модальное окно редактирования
+    function openEditModal(id, currentText) {
+        editingTaskId = id;
+        editInput.value = currentText;
+        editModal.classList.add('active');
+        editInput.focus();
+    }
+
+    function closeEditModal() {
+        editModal.classList.remove('active');
+        editingTaskId = null;
+        editInput.value = '';
+    }
+
+    function confirmEdit() {
+        if (editingTaskId !== null) {
+            const newVal = editInput.value;
+            if (newVal.trim()) {
+                editTask(editingTaskId, newVal);
+            }
+            closeEditModal();
+        }
+    }
+
+    // Фильтрация
+    function setFilter(filter) {
+        currentFilter = filter;
+        filterBtns.forEach(btn => {
+            if (btn.getAttribute('data-filter') === filter) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        renderTasks();
+    }
+
+    // Обработчики событий
+    addBtn.addEventListener('click', () => {
+        if (taskInput.value.trim()) {
+            addTask(taskInput.value);
+            taskInput.value = '';
+            taskInput.focus();
+        }
+    });
+
+    taskInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (taskInput.value.trim()) {
+                addTask(taskInput.value);
+                taskInput.value = '';
+            }
+        }
+    });
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const filterValue = btn.getAttribute('data-filter');
+            setFilter(filterValue);
+        });
+    });
+
+    cancelEditBtn.addEventListener('click', closeEditModal);
+    saveEditBtn.addEventListener('click', confirmEdit);
+    // Закрытие модалки по клику на оверлей
+    editModal.addEventListener('click', (e) => {
+        if (e.target === editModal) closeEditModal();
+    });
+    // закрыть по ESC
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && editModal.classList.contains('active')) {
+            closeEditModal();
+        }
+    });
+
+    // Инициализация приложения
+    loadTasksFromStorage();
+</script>
+</body>
+</html>
